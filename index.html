@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#2563eb">
+<title>Menus et courses</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Courses">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: compagnon de cuisine joyeux, net et rapide à lire au supermarché
+   IDEA: un jeu de cartes recettes que l'on tire au dé, puis un caddie à remplir
+   PICTURE: les cartes recettes elles-mêmes, avec une icône dessinée par famille de plat
+   COLOUR and TYPE: fond blanc, bleu franc #2563eb, bleus pâles en aplats, ambre pour les alertes ; Plus Jakarta Sans
+   LAYOUT: grand titre, une colonne de cartes, barre d'onglets flottante en bas */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:only light;--bg:#fff;--soft:#f4f7fd;--ink:#0f1b33;--mute:#64708a;--line:#e6ebf5;
+--blue:#2563eb;--blue-d:#1d4ed8;--blue-l:#eaf1ff;--blue-m:#cfe0ff;--sky:#e6f6ff;--sky-d:#0369a1;--navy:#1e3a8a;
+--amber:#b45309;--amber-l:#fff4e0;--red:#dc2626;--ok:#15803d}
+*{box-sizing:border-box;min-width:0}
+html{background:#fff}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* bandeau du foyer */
+.duo{background:var(--blue);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.01em}
+.duo svg{width:34px;height:34px;flex:none}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:4px 0 6px}
+.del{border:0;background:none;color:var(--mute);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer;margin-left:auto;flex:none}
+header{max-width:680px;margin:0 auto;padding:22px 18px 6px;display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 6px 16px rgba(37,99,235,.3)}
+.logo svg.i{width:26px;height:26px}
+header h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:var(--mute);font-size:15px}
+main{max-width:680px;margin:0 auto;padding:12px 14px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,27,51,.04)}
+.card.tint{background:var(--soft);border-color:transparent}
+h2{font-size:19px;margin:0 0 12px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+h3{font-size:16.5px;margin:0;font-weight:700;line-height:1.3}
+.mute{color:var(--mute);font-size:14px}
+label{font-weight:600;font-size:15px}
+input[type=text],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--blue-m);outline-offset:2px;border-color:var(--blue)}
+/* compteurs */
+.step{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.step:last-of-type{border-bottom:0}
+.bubble{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--blue-l);color:var(--blue)}
+.ctr{display:flex;align-items:center;gap:4px;background:var(--soft);border-radius:14px;padding:3px}
+.ctr button{width:40px;height:40px;border:0;border-radius:11px;background:var(--bg);color:var(--blue);font:inherit;font-size:22px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.ctr output{width:30px;text-align:center;font-weight:800;font-size:18px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.seg button{border:1.5px solid var(--line);background:var(--bg);padding:10px 4px;border-radius:16px;font:inherit;font-weight:700;color:var(--mute);min-height:64px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.seg button.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d)}
+.seg svg.i{width:24px;height:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:12px 18px;min-height:48px;font:inherit;font-weight:800;cursor:pointer;background:var(--blue);color:#fff;text-decoration:none;box-shadow:0 6px 14px rgba(37,99,235,.25)}
+.btn:active{transform:scale(.97)}
+.btn.full{width:100%}.btn.big{min-height:58px;font-size:17px;border-radius:18px}
+.btn.ghost{background:var(--blue-l);color:var(--blue-d);box-shadow:none}
+.btn.warn{background:var(--amber-l);color:var(--amber);box-shadow:none}
+.btn.danger{background:var(--red);color:#fff;box-shadow:none}
+.btn.small{padding:8px 12px;min-height:40px;font-size:14px;border-radius:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dice.roll svg{animation:roll .6s ease}
+@keyframes roll{50%{transform:rotate(200deg) scale(1.2)}100%{transform:rotate(360deg)}}
+/* cartes recettes */
+.meal{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center}
+.pop{animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+.av{width:54px;height:54px;border-radius:18px;display:grid;place-items:center}
+.av svg.i{width:28px;height:28px}
+.c0{background:var(--blue-l);color:var(--blue)}.c1{background:var(--sky);color:var(--sky-d)}.c2{background:#eef0ff;color:#4338ca}.c3{background:#e8f4fb;color:var(--navy)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--ink);white-space:nowrap}
+.tag svg.i{width:14px;height:14px}
+.tag.b{background:var(--blue-l);color:var(--blue-d)}
+.tag.warn{background:var(--amber-l);color:var(--amber)}
+.tag.est{color:var(--mute)}
+.icon{border:0;background:var(--soft);color:var(--ink);width:44px;height:44px;border-radius:14px;cursor:pointer;display:grid;place-items:center}
+.icon.b{background:var(--blue-l);color:var(--blue)}
+.alert{background:var(--amber-l);color:var(--ink);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.alert b{color:var(--amber)}
+/* synthèse */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--blue);color:#fff;border-radius:18px;padding:12px 10px;text-align:center}
+.stat:nth-child(2){background:var(--blue-l);color:var(--navy)}.stat:nth-child(3){background:var(--sky);color:var(--sky-d)}
+.stat b{display:block;font-size:clamp(19px,5.5vw,24px);font-weight:800;white-space:nowrap;line-height:1.2}
+.stat span{font-size:13px;font-weight:600}
+.sect{font-weight:800;font-size:14px;color:var(--blue-d);margin:16px 4px 8px;display:flex;align-items:center;gap:6px}
+/* courses */
+.ring{--p:0;width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--blue) calc(var(--p)*1%),var(--blue-l) 0);display:grid;place-items:center;flex:none}
+.ring div{width:64px;height:64px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:17px}
+.head{display:flex;gap:16px;align-items:center}
+.check{display:flex;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:46px}
+.check:last-child{border-bottom:0}
+.check input{appearance:none;width:24px;height:24px;border:2px solid var(--blue-m);border-radius:8px;flex:none;display:grid;place-items:center;margin:0;cursor:pointer}
+.check input:checked{background:var(--blue);border-color:var(--blue)}
+.check input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check.done span{text-decoration:line-through;color:var(--mute)}
+.bravo{background:var(--blue);color:#fff;border-radius:22px;padding:18px;text-align:center;font-weight:800;font-size:18px;margin-bottom:12px}
+.empty-st{text-align:center;padding:26px 10px;color:var(--mute)}
+.empty-st .av{margin:0 auto 10px}
+.empty-st b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.field{margin-bottom:14px}.field>label{display:block;margin-bottom:5px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 16px}
+.checks label{display:flex;gap:8px;align-items:center;min-height:44px}
+.checks input{width:22px;height:22px;accent-color:var(--blue)}
+.rlist .meal{padding:12px 0;border-bottom:1px solid var(--line)}
+.rlist .meal:last-child{border-bottom:0}
+.acts{display:flex;flex-direction:column;gap:6px}
+details summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px}
+code{background:var(--soft);padding:1px 5px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.filters button{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;color:var(--mute);min-height:40px;cursor:pointer}
+.filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 24px));background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 30px rgba(15,27,51,.14);display:grid;grid-template-columns:repeat(3,1fr);padding:6px;z-index:5}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mute);font-weight:700;font-size:12.5px;padding:7px 4px;border-radius:18px;min-height:54px;position:relative}
+nav a svg.i{width:23px;height:23px}
+nav a.on{color:#fff;background:var(--blue)}
+nav .badge{position:absolute;top:3px;right:calc(50% - 22px);background:#f59e0b;color:#fff;font-size:11px;border-radius:99px;padding:0 6px;line-height:17px}
+.seg.vue{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 12px}.seg.vue button{min-height:48px;flex-direction:row;gap:8px}
+.magbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.rline{cursor:default}.from{font-size:13px;color:var(--mute);line-height:1.3}
+.rsel{width:auto;max-width:42%;font-size:13px!important;padding:6px 8px!important;border-radius:10px!important;background:var(--blue-l)!important;color:var(--blue-d)!important;border-color:transparent!important;font-weight:600}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 40px 40px 40px;gap:6px;align-items:center;margin-bottom:6px}
+.rrow .icon{width:40px;height:40px;background:#fff;color:var(--blue);font-size:19px;font-weight:800;box-shadow:0 1px 2px rgba(0,0,0,.08)}.rrow .icon:disabled{opacity:.3}
+.eline{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:center;margin-bottom:6px}
+.card.edit{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M2 4v5a2 2 0 0 0 2 2M4 4v16M22 4c-1.5 1-2 3-2 5s1 2 2 2v9"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15Z"/><path d="M5 19 13 11"/></symbol>
+<symbol id="i-meat" viewBox="0 0 24 24"><path d="M15.5 4.5a5 5 0 0 1 2 8.3l-4.2 4.2a3 3 0 0 1-4.2 0L7 15a3 3 0 0 1 0-4.2l4.2-4.2a5 5 0 0 1 4.3-2.1Z"/><path d="m8 16-3.5 3.5M4 18a1.5 1.5 0 1 0 2 2"/></symbol>
+<symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 12c3-4.5 8-6 12-4l5-3v14l-5-3c-4 2-9 .5-12-4Z"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></symbol>
+<symbol id="i-soup" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0Z"/><path d="M8 3c0 2 2 2 2 4M13 3c0 2 2 2 2 4"/></symbol>
+<symbol id="i-salad" viewBox="0 0 24 24"><path d="M3 12h18a9 9 0 0 1-18 0Z"/><path d="M7 12c0-3 2-5 5-5M12 12c0-2 1.5-4 4-4.5M9 7.5C9 5 10.5 3.5 13 3"/></symbol>
+<symbol id="i-pasta" viewBox="0 0 24 24"><path d="M4 13h16a8 8 0 0 1-16 0Z"/><path d="M8 13c-1-3 2-4 1-7M12 13c-1-3 2-4 1-7M16 13c-1-3 2-4 1-7"/></symbol>
+<symbol id="i-bread" viewBox="0 0 24 24"><path d="M6 20V10a4 4 0 0 1-1-7.5C7 1.5 17 1.5 19 2.5a4 4 0 0 1-1 7.5v10Z"/></symbol>
+<symbol id="i-pie" viewBox="0 0 24 24"><path d="M3 14h18l-2 5H5Z"/><path d="M3 14c2-6 16-6 18 0M9 10l1 4M14 9.5l-.5 4.5"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-3 2-5 5-5 8a7 7 0 0 0 7 7Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.3 11h10.4L21 8H6.3"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
+<symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11 7"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-balance" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0ZM19 7l-3 7a3 3 0 0 0 6 0Z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+</defs></svg>
+
+<div class="duo"><svg viewBox="0 0 40 40" role="img" aria-label="Garçon"><circle cx="20" cy="20" r="19" fill="#dbeafe"/><circle cx="20" cy="22" r="11" fill="#fcd9b8"/><path d="M9 20c0-8 5-12 11-12s11 4 11 12c-2-4-5-5-8-5 1-1 1-2 0-3-3 3-9 3-14 8Z" fill="#5b3a1e"/><circle cx="16" cy="23" r="1.4" fill="#1e293b"/><circle cx="24" cy="23" r="1.4" fill="#1e293b"/><path d="M16.5 27.5c2 1.6 5 1.6 7 0" stroke="#1e293b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span>Flavien &amp; Mathilde</span><svg viewBox="0 0 40 40" role="img" aria-label="Fille"><circle cx="20" cy="20" r="19" fill="#fde2ef"/><path d="M7 33c-1-10 1-24 13-24s14 14 13 24c-2 1-4 1-5 0l-1-12H13l-1 12c-1 1-3 1-5 0Z" fill="#b45309"/><circle cx="20" cy="22" r="10" fill="#fcd9b8"/><path d="M10 21c1-7 5-10 10-10s9 3 10 10c-5 0-9-3-10-6-2 3-5 6-10 6Z" fill="#b45309"/><circle cx="16" cy="23.5" r="1.4" fill="#1e293b"/><circle cx="24" cy="23.5" r="1.4" fill="#1e293b"/><path d="M16.5 28c2 1.6 5 1.6 7 0" stroke="#1e293b" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="28" cy="11" r="3" fill="#ec4899"/></svg></div>
+<header><div class="logo"><svg class="i" id="logoIcon"><use href="#i-dice"/></svg></div><div><h1 id="title">Recettes</h1><p id="subtitle"></p></div></header>
+<main>
+  <!-- PAGE RECETTES -->
+  <section id="p-recettes">
+    <div class="card tint">
+      <div class="step"><div class="bubble"><svg class="i"><use href="#i-plate"/></svg></div><label>Repas</label><div class="ctr" data-k="nb"><button type="button" data-d="-1" aria-label="Moins de repas">−</button><output></output><button type="button" data-d="1" aria-label="Plus de repas">+</button></div></div>
+      <div class="step"><div class="bubble"><svg class="i"><use href="#i-leaf"/></svg></div><label>Avec légumes verts</label><div class="ctr" data-k="nbLeg"><button type="button" data-d="-1" aria-label="Moins">−</button><output></output><button type="button" data-d="1" aria-label="Plus">+</button></div></div>
+      <div class="step"><div class="bubble"><svg class="i"><use href="#i-meat"/></svg></div><label>Avec viande</label><div class="ctr" data-k="nbViande"><button type="button" data-d="-1" aria-label="Moins">−</button><output></output><button type="button" data-d="1" aria-label="Plus">+</button></div></div>
+      <div class="step"><div class="bubble"><svg class="i"><use href="#i-fish"/></svg></div><label>Avec poisson</label><div class="ctr" data-k="nbPoisson"><button type="button" data-d="-1" aria-label="Moins">−</button><output></output><button type="button" data-d="1" aria-label="Plus">+</button></div></div>
+      <div class="step"><div class="bubble"><svg class="i"><use href="#i-bolt"/></svg></div><label>Express <span class="mute">(20 min max)</span></label><div class="ctr" data-k="nbExpress"><button type="button" data-d="-1" aria-label="Moins">−</button><output></output><button type="button" data-d="1" aria-label="Plus">+</button></div></div>
+      <div class="seg" id="mode">
+        <button type="button" data-m="hiver"><svg class="i"><use href="#i-snow"/></svg>Hiver</button><button type="button" data-m="neutre"><svg class="i"><use href="#i-balance"/></svg>Neutre</button><button type="button" data-m="ete"><svg class="i"><use href="#i-sun"/></svg>Été</button>
+      </div>
+      <p class="mute" id="modeHelp" style="margin:8px 2px 0"></p>
+      <button class="btn full big dice" id="tirer" style="margin-top:14px"><svg class="i"><use href="#i-dice"/></svg>Lancer le tirage</button>
+    </div>
+    <div id="propo"></div>
+  </section>
+
+  <!-- PAGE COURSES -->
+  <section id="p-courses" class="hide"><div id="courses"></div></section>
+
+  <!-- PAGE PARAMETRES -->
+  <section id="p-parametres" class="hide">
+    <div id="storeWarn"></div>
+    <div class="card">
+      <h2>Mes recettes <span class="mute" id="count"></span></h2>
+      <input type="text" id="search" placeholder="Rechercher une recette" aria-label="Rechercher">
+      <div class="filters" id="filters">
+        <button data-f="all" class="on">Toutes</button><button data-f="verif">À vérifier</button><button data-f="plat">Plats</button><button data-f="soupe">Soupes</button><button data-f="salade">Salades</button><button data-f="leg">Légumes verts</button><button data-f="viande">Viande</button><button data-f="poisson">Poisson</button><button data-f="express">Express</button>
+      </div>
+      <div class="btns"><button class="btn ghost small" id="newBtn"><svg class="i"><use href="#i-edit"/></svg>Nouvelle recette</button></div>
+      <div class="rlist" id="rlist" style="margin-top:6px"></div>
+    </div>
+    <div class="card hide" id="formCard">
+      <h2 id="formTitle">Nouvelle recette</h2>
+      <form id="form">
+        <div class="field"><label for="fNom">Nom de la recette</label><input type="text" id="fNom" required></div>
+        <div class="field"><label for="fType">Type</label>
+          <select id="fType"><option value="plat">Plat (repas)</option><option value="soupe">Soupe (mode hiver)</option><option value="salade">Salade froide (mode été)</option></select></div>
+        <div class="field checks">
+          <label><input type="checkbox" id="fLeg"> Légumes verts</label>
+          <label><input type="checkbox" id="fViande"> Viande</label>
+          <label><input type="checkbox" id="fPoisson"> Poisson</label>
+        </div>
+        <div class="two field">
+          <div><label for="fKcal">Kcal par portion</label><input type="number" id="fKcal" min="0" inputmode="numeric" placeholder="À renseigner"></div>
+          <div><label for="fTemps">Préparation (min)</label><input type="number" id="fTemps" min="0" inputmode="numeric" placeholder="À renseigner"></div>
+        </div>
+        <p class="mute" id="estHint" style="margin:-6px 0 12px"></p>
+        <div class="field hide" id="varZone"><label>Ingrédients à garder pour la variante</label><div id="varList"></div></div>
+        <div class="field"><label for="fIng" id="fIngLbl">Ingrédients (un par ligne)</label><textarea id="fIng" placeholder="Exemple : 200 g de riz"></textarea></div>
+        <div class="field checks"><label><input type="checkbox" id="fVerif"> Ingrédients vérifiés</label></div>
+        <div class="btns"><button class="btn" type="submit" id="fSave"><svg class="i"><use href="#i-check"/></svg>Enregistrer</button><button class="btn ghost" type="button" id="fCancel">Annuler</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <details><summary>Importer plusieurs recettes d'un coup</summary>
+        <p class="mute">Une recette par ligne, champs séparés par un point-virgule :<br>
+        <code>Nom ; légumes verts (oui/non) ; viande (oui/non) ; poisson (oui/non) ; type (plat/soupe/salade) ; kcal ; minutes ; ingrédient 1, ingrédient 2</code><br>
+        Seul le nom est obligatoire. Exemple : <code>Gratin de courgettes ; oui ; non ; non ; plat ; 450 ; 40 ; courgettes, crème, gruyère</code></p>
+        <textarea id="bulk" aria-label="Recettes à importer"></textarea>
+        <div class="btns"><button class="btn" id="bulkBtn">Importer</button></div>
+      </details>
+    </div>
+    <div class="card" id="saveCard">
+      <h2>Sauvegarde</h2>
+      <p class="mute" id="saveInfo"></p>
+      <div class="btns"><button class="btn" id="exportBtn"><svg class="i"><use href="#i-download"/></svg>Télécharger la sauvegarde</button><button class="btn ghost" id="importBtn"><svg class="i"><use href="#i-upload"/></svg>Importer un fichier</button></div>
+      <input type="file" id="importFile" accept=".json,application/json,text/plain" hidden>
+      <div id="importZone"></div>
+      <details style="margin-top:8px"><summary>Le téléchargement ne marche pas ? Copier-coller</summary>
+        <p class="mute">Copie la sauvegarde complète (texte) et garde-la dans une note. Pour la récupérer, colle-la ci-dessous.</p>
+        <div class="btns"><button class="btn ghost" id="copyBackup"><svg class="i"><use href="#i-copy"/></svg>Copier la sauvegarde</button></div>
+        <textarea id="restore" placeholder="Colle ici une sauvegarde" style="margin-top:10px" aria-label="Sauvegarde à restaurer"></textarea>
+        <div class="btns"><button class="btn warn" id="restoreBtn">Vérifier et restaurer</button></div>
+      </details>
+      <details><summary>Revenir à la liste d'origine</summary>
+        <p class="mute">Recharge les 113 recettes issues de ta liste. Tes ajouts et modifications de recettes seront effacés.</p>
+        <div class="btns" id="reseedZone"></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <a href="#recettes" data-p="recettes"><svg class="i"><use href="#i-dice"/></svg>Recettes</a>
+  <a href="#courses" data-p="courses"><svg class="i"><use href="#i-cart"/></svg>Courses<span class="badge hide" id="navBadge"></span></a>
+  <a href="#parametres" data-p="parametres"><svg class="i"><use href="#i-gear"/></svg>Paramètres</a>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='menuCourses.v1';
+let storeOk=true;
+const mem={};
+const load=()=>{try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){storeOk=false;return mem.s||null}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storeOk=false;mem.s=S}};
+// Recettes issues de LISTE.txt. Ingrédients = propositions à valider (aVerifier). kcal et temps = estimations (kcalEst, tempsEst).
+const SEED=[{"id": "s000", "nom": "Courgette pané dinde", "type": "plat", "legumes": true, "viande": true, "kcal": 450, "ingredients": ["courgettes", "escalopes de dinde panées"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": false}, {"id": "s001", "nom": "Pate bolo", "type": "plat", "legumes": false, "viande": true, "kcal": 650, "ingredients": ["pâtes", "bœuf haché", "coulis de tomate", "oignon"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s002", "nom": "Tomate mozza", "type": "salade", "legumes": false, "viande": false, "kcal": 350, "ingredients": ["tomates", "mozzarella", "basilic", "huile d'olive"], "aVerifier": true, "kcalEst": true, "temps": 10, "tempsEst": true, "poisson": false}, {"id": "s003", "nom": "Cordon bleu haricot", "type": "plat", "legumes": true, "viande": true, "kcal": 550, "ingredients": ["cordons bleus", "haricots verts"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s004", "nom": "Pizza salade", "type": "plat", "legumes": true, "viande": false, "kcal": 800, "ingredients": ["pizza", "salade verte", "vinaigrette"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s005", "nom": "Barbeuc", "type": "plat", "legumes": false, "viande": true, "kcal": 750, "ingredients": ["viandes pour barbecue (saucisses, merguez, brochettes…)"], "aVerifier": true, "kcalEst": true, "temps": 45, "tempsEst": true, "poisson": false}, {"id": "s006", "nom": "Pate crevette", "type": "plat", "legumes": false, "viande": false, "kcal": 600, "ingredients": ["pâtes", "crevettes", "ail", "crème fraîche"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": true}, {"id": "s007", "nom": "Quiche epinard saumon", "type": "plat", "legumes": true, "viande": false, "kcal": 550, "ingredients": ["pâte brisée", "épinards", "saumon", "œufs", "crème fraîche"], "aVerifier": true, "kcalEst": true, "temps": 50, "tempsEst": true, "poisson": true}, {"id": "s008", "nom": "Petit poids steak haché", "type": "plat", "legumes": true, "viande": true, "kcal": 500, "ingredients": ["petits pois", "steaks hachés"], "aVerifier": true, "kcalEst": true, "temps": 15, "tempsEst": true, "poisson": false}, {"id": "s009", "nom": "Epinard panée de dinde", "type": "plat", "legumes": true, "viande": true, "kcal": 450, "ingredients": ["épinards", "escalopes de dinde panées"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s010", "nom": "Tartine guacamole", "type": "plat", "legumes": false, "viande": false, "kcal": 450, "ingredients": ["pain", "avocats", "citron vert", "tomate", "oignon"], "aVerifier": true, "kcalEst": true, "temps": 15, "tempsEst": true, "poisson": false}, {"id": "s011", "nom": "Tartine oeuf mimosa", "type": "plat", "legumes": false, "viande": false, "kcal": 400, "ingredients": ["pain", "œufs", "mayonnaise"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s012", "nom": "Tomate mozza / taboulé", "type": "salade", "legumes": false, "viande": false, "kcal": 550, "ingredients": ["tomates", "mozzarella", "semoule", "concombre", "menthe", "citron"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s013", "nom": "Salade Mathilde", "type": "salade", "legumes": true, "viande": true, "kcal": 650, "ingredients": ["pâtes", "mâche", "concombre", "tomates", "œufs", "poivrons", "chorizo", "oignons rouges", "comté"], "aVerifier": false, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s014", "nom": "Gratin brocoli champignon jambon", "type": "plat", "legumes": true, "viande": true, "kcal": 500, "ingredients": ["brocolis", "champignons", "jambon", "crème fraîche", "fromage râpé"], "aVerifier": true, "kcalEst": true, "temps": 45, "tempsEst": true, "poisson": false}, {"id": "s015", "nom": "Tartine saumon avocat", "type": "plat", "legumes": false, "viande": false, "kcal": 500, "ingredients": ["pain", "saumon fumé", "avocats"], "aVerifier": true, "kcalEst": true, "temps": 10, "tempsEst": true, "poisson": true}, {"id": "s016", "nom": "Bœuf teriaki riz pois gourmand", "type": "plat", "legumes": true, "viande": true, "kcal": 650, "ingredients": ["bœuf", "sauce teriyaki", "riz", "pois gourmands"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s017", "nom": "Lentille pané de dinde", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["lentilles", "escalopes de dinde panées"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s018", "nom": "Tartine tomate", "type": "plat", "legumes": false, "viande": false, "kcal": 300, "ingredients": ["pain", "tomates", "huile d'olive"], "aVerifier": true, "kcalEst": true, "temps": 10, "tempsEst": true, "poisson": false}, {"id": "s019", "nom": "Pâtes pesto", "type": "plat", "legumes": false, "viande": false, "kcal": 600, "ingredients": ["pâtes", "pesto", "parmesan"], "aVerifier": true, "kcalEst": true, "temps": 15, "tempsEst": true, "poisson": false}, {"id": "s020", "nom": "Poulet teriaki", "type": "plat", "legumes": false, "viande": true, "kcal": 450, "ingredients": ["poulet", "sauce teriyaki"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": false}, {"id": "s021", "nom": "Échine de porc", "type": "plat", "legumes": false, "viande": true, "kcal": 550, "ingredients": ["échine de porc"], "aVerifier": true, "kcalEst": true, "temps": 40, "tempsEst": true, "poisson": false}, {"id": "s022", "nom": "Quiche brocoli saumon", "type": "plat", "legumes": true, "viande": false, "kcal": 550, "ingredients": ["pâte brisée", "brocolis", "saumon", "œufs", "crème fraîche"], "aVerifier": true, "kcalEst": true, "temps": 50, "tempsEst": true, "poisson": true}, {"id": "s023", "nom": "Gratin knacki pâtes", "type": "plat", "legumes": false, "viande": true, "kcal": 750, "ingredients": ["pâtes", "knackis", "crème fraîche", "fromage râpé"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s024", "nom": "Haricot vert steak haché", "type": "plat", "legumes": true, "viande": true, "kcal": 450, "ingredients": ["haricots verts", "steaks hachés"], "aVerifier": true, "kcalEst": true, "temps": 15, "tempsEst": true, "poisson": false}, {"id": "s025", "nom": "Pate carbo", "type": "plat", "legumes": false, "viande": true, "kcal": 750, "ingredients": ["pâtes", "lardons", "œufs", "parmesan"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s026", "nom": "Quiche saumon poireaux", "type": "plat", "legumes": true, "viande": false, "kcal": 550, "ingredients": ["pâte brisée", "poireaux", "saumon", "œufs", "crème fraîche"], "aVerifier": true, "kcalEst": true, "temps": 50, "tempsEst": true, "poisson": true}, {"id": "s027", "nom": "Steak oeuf petit pois", "type": "plat", "legumes": true, "viande": true, "kcal": 550, "ingredients": ["steaks hachés", "œufs", "petits pois"], "aVerifier": true, "kcalEst": true, "temps": 15, "tempsEst": true, "poisson": false}, {"id": "s028", "nom": "Poulet curry riz", "type": "plat", "legumes": false, "viande": true, "kcal": 650, "ingredients": ["poulet", "curry", "lait de coco", "riz", "oignon"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s029", "nom": "Poisson pané epinard", "type": "plat", "legumes": true, "viande": false, "kcal": 450, "ingredients": ["poisson pané", "épinards"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": true}, {"id": "s030", "nom": "Soupe tomate tartine", "type": "soupe", "legumes": false, "viande": false, "kcal": 350, "ingredients": ["tomates", "oignon", "bouillon", "pain"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s031", "nom": "Spaghetti boulette", "type": "plat", "legumes": false, "viande": true, "kcal": 700, "ingredients": ["spaghetti", "boulettes de bœuf", "sauce tomate"], "aVerifier": true, "kcalEst": true, "temps": 40, "tempsEst": true, "poisson": false}, {"id": "s032", "nom": "Croque coselaw", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["pain de mie", "jambon", "fromage", "chou blanc", "carottes", "mayonnaise"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": false}, {"id": "s033", "nom": "Apéro dînatoire", "type": "plat", "legumes": false, "viande": false, "kcal": 900, "ingredients": [], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s034", "nom": "Poivron farcie", "type": "plat", "legumes": false, "viande": true, "kcal": 500, "ingredients": ["poivrons", "chair à farcir", "riz"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s035", "nom": "Soupe courgette", "type": "soupe", "legumes": true, "viande": false, "kcal": 150, "ingredients": ["courgettes", "pomme de terre", "bouillon"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s036", "nom": "Poisson pané haricot", "type": "plat", "legumes": true, "viande": false, "kcal": 450, "ingredients": ["poisson pané", "haricots verts"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": true}, {"id": "s037", "nom": "Poisson poireau riz", "type": "plat", "legumes": true, "viande": false, "kcal": 500, "ingredients": ["poisson blanc", "poireaux", "riz"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": true}, {"id": "s038", "nom": "Gratin de choux fleur", "type": "plat", "legumes": false, "viande": false, "kcal": 400, "ingredients": ["chou-fleur", "béchamel", "fromage râpé"], "aVerifier": true, "kcalEst": true, "temps": 45, "tempsEst": true, "poisson": false}, {"id": "s039", "nom": "Cuisse dinde / mojette", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["cuisses de dinde", "mojettes"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s040", "nom": "Purée carottes/ escalope milanaise", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["carottes", "pommes de terre", "escalopes milanaises"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s041", "nom": "Poulet creme de Poivron", "type": "plat", "legumes": false, "viande": true, "kcal": 550, "ingredients": ["poulet", "poivrons", "crème fraîche"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s042", "nom": "Foie / haricot vert", "type": "plat", "legumes": true, "viande": true, "kcal": 400, "ingredients": ["foie", "haricots verts"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s043", "nom": "Ramen", "type": "plat", "legumes": false, "viande": false, "kcal": 550, "ingredients": ["nouilles ramen", "bouillon", "œufs", "ciboule"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s044", "nom": "Saucisse lentille", "type": "plat", "legumes": false, "viande": true, "kcal": 700, "ingredients": ["saucisses", "lentilles"], "aVerifier": true, "kcalEst": true, "temps": 40, "tempsEst": true, "poisson": false}, {"id": "s045", "nom": "Haricot beurre veggie", "type": "plat", "legumes": false, "viande": false, "kcal": 400, "ingredients": ["haricots beurre", "steaks végétaux"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s046", "nom": "Petit pois cordon bleu", "type": "plat", "legumes": true, "viande": true, "kcal": 600, "ingredients": ["petits pois", "cordons bleus"], "aVerifier": true, "kcalEst": true, "temps": 15, "tempsEst": true, "poisson": false}, {"id": "s047", "nom": "Salsifi patate / viande rouge", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["salsifis", "pommes de terre", "viande rouge"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s048", "nom": "Soupe", "type": "soupe", "legumes": false, "viande": false, "kcal": 200, "ingredients": ["légumes pour soupe"], "aVerifier": true, "kcalEst": true, "temps": 40, "tempsEst": true, "poisson": false}, {"id": "s049", "nom": "Wrap", "type": "plat", "legumes": false, "viande": false, "kcal": 550, "ingredients": ["tortillas"], "aVerifier": true, "kcalEst": true, "temps": 15, "tempsEst": true, "poisson": false}, {"id": "s050", "nom": "Riz cantonnais gyoza", "type": "plat", "legumes": false, "viande": true, "kcal": 650, "ingredients": ["riz", "jambon", "œufs", "petits pois", "gyozas"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s051", "nom": "Salade et tartinade", "type": "salade", "legumes": true, "viande": false, "kcal": 400, "ingredients": ["salade verte", "tartinade", "pain"], "aVerifier": true, "kcalEst": true, "temps": 15, "tempsEst": true, "poisson": false}, {"id": "s052", "nom": "Flamenkuch", "type": "plat", "legumes": false, "viande": true, "kcal": 650, "ingredients": ["pâte à flammekueche", "crème fraîche", "lardons", "oignons"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s053", "nom": "Lasagne chèvre épinard", "type": "plat", "legumes": true, "viande": false, "kcal": 600, "ingredients": ["pâtes à lasagne", "chèvre", "épinards", "béchamel"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s054", "nom": "Salade riz thon tomate mozza", "type": "salade", "legumes": false, "viande": false, "kcal": 550, "ingredients": ["riz", "thon", "tomates", "mozzarella"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": true}, {"id": "s055", "nom": "Saumon poireau", "type": "plat", "legumes": true, "viande": false, "kcal": 500, "ingredients": ["saumon", "poireaux"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": true}, {"id": "s056", "nom": "Gigot mojette", "type": "plat", "legumes": false, "viande": true, "kcal": 700, "ingredients": ["gigot d'agneau", "mojettes"], "aVerifier": true, "kcalEst": true, "temps": 90, "tempsEst": true, "poisson": false}, {"id": "s057", "nom": "Brandade salade tomate", "type": "plat", "legumes": true, "viande": false, "kcal": 550, "ingredients": ["brandade", "salade verte", "tomates"], "aVerifier": true, "kcalEst": true, "temps": 40, "tempsEst": true, "poisson": true}, {"id": "s058", "nom": "Poulet champignons riz", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["poulet", "champignons", "riz"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s059", "nom": "Poulet rôti", "type": "plat", "legumes": false, "viande": true, "kcal": 550, "ingredients": ["poulet entier"], "aVerifier": true, "kcalEst": true, "temps": 80, "tempsEst": true, "poisson": false}, {"id": "s060", "nom": "Piémontaise", "type": "salade", "legumes": false, "viande": true, "kcal": 500, "ingredients": ["pommes de terre", "œufs", "tomates", "cornichons", "jambon", "mayonnaise"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s061", "nom": "Oeuf coque / tartine", "type": "plat", "legumes": false, "viande": false, "kcal": 400, "ingredients": ["œufs", "pain"], "aVerifier": true, "kcalEst": true, "temps": 10, "tempsEst": true, "poisson": false}, {"id": "s062", "nom": "Salsifi / dinde pané", "type": "plat", "legumes": false, "viande": true, "kcal": 500, "ingredients": ["salsifis", "escalopes de dinde panées"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": false}, {"id": "s063", "nom": "Coquillette jambon", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["coquillettes", "jambon", "emmental râpé"], "aVerifier": true, "kcalEst": true, "temps": 15, "tempsEst": true, "poisson": false}, {"id": "s064", "nom": "Cordon bleu / courgette", "type": "plat", "legumes": true, "viande": true, "kcal": 550, "ingredients": ["cordons bleus", "courgettes"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s065", "nom": "Quiche lardon poireau", "type": "plat", "legumes": true, "viande": true, "kcal": 600, "ingredients": ["pâte brisée", "lardons", "poireaux", "œufs", "crème fraîche"], "aVerifier": true, "kcalEst": true, "temps": 50, "tempsEst": true, "poisson": false}, {"id": "s066", "nom": "Courgette / merguez", "type": "plat", "legumes": true, "viande": true, "kcal": 600, "ingredients": ["courgettes", "merguez"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": false}, {"id": "s067", "nom": "Nugets / petit pois", "type": "plat", "legumes": true, "viande": true, "kcal": 550, "ingredients": ["nuggets", "petits pois"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s068", "nom": "Colin / pate", "type": "plat", "legumes": false, "viande": false, "kcal": 550, "ingredients": ["colin", "pâtes"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": true}, {"id": "s069", "nom": "Porc / haricot coco sauce tomate", "type": "plat", "legumes": false, "viande": true, "kcal": 650, "ingredients": ["porc", "haricots coco", "sauce tomate"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s070", "nom": "Bavette / haricot vert", "type": "plat", "legumes": true, "viande": true, "kcal": 500, "ingredients": ["bavettes", "haricots verts"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s071", "nom": "Lasagne jambon champignons truffe", "type": "plat", "legumes": false, "viande": true, "kcal": 700, "ingredients": ["pâtes à lasagne", "jambon", "champignons", "crème de truffe", "béchamel"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s072", "nom": "Poulet basquaise", "type": "plat", "legumes": false, "viande": true, "kcal": 500, "ingredients": ["poulet", "poivrons", "tomates", "oignons"], "aVerifier": true, "kcalEst": true, "temps": 50, "tempsEst": true, "poisson": false}, {"id": "s073", "nom": "Hachis parmentier / salade", "type": "plat", "legumes": true, "viande": true, "kcal": 600, "ingredients": ["bœuf haché", "pommes de terre", "salade verte"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s074", "nom": "Blanquette de dinde", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["dinde", "carottes", "champignons", "crème fraîche", "riz"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s075", "nom": "Poulet rôti patate", "type": "plat", "legumes": false, "viande": true, "kcal": 700, "ingredients": ["poulet entier", "pommes de terre"], "aVerifier": true, "kcalEst": true, "temps": 80, "tempsEst": true, "poisson": false}, {"id": "s076", "nom": "Poisson tomate oignon", "type": "plat", "legumes": false, "viande": false, "kcal": 350, "ingredients": ["poisson blanc", "tomates", "oignons"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": true}, {"id": "s077", "nom": "Mais purée dinde", "type": "plat", "legumes": false, "viande": true, "kcal": 550, "ingredients": ["maïs", "pommes de terre", "dinde"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s078", "nom": "Carotte poisson", "type": "plat", "legumes": false, "viande": false, "kcal": 350, "ingredients": ["carottes", "poisson blanc"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": true}, {"id": "s079", "nom": "Bavette salsifi", "type": "plat", "legumes": false, "viande": true, "kcal": 550, "ingredients": ["bavettes", "salsifis"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s080", "nom": "Haricot vert / cote de porc", "type": "plat", "legumes": true, "viande": true, "kcal": 550, "ingredients": ["haricots verts", "côtes de porc"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": false}, {"id": "s081", "nom": "Courgette dauphinois / oeuf cocotte", "type": "plat", "legumes": true, "viande": false, "kcal": 500, "ingredients": ["courgettes", "pommes de terre", "crème fraîche", "œufs"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s082", "nom": "Wrap poulet", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["tortillas", "poulet", "salade verte", "tomates", "sauce"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s083", "nom": "Tarte tomate", "type": "plat", "legumes": false, "viande": false, "kcal": 500, "ingredients": ["pâte feuilletée", "tomates", "moutarde", "fromage râpé"], "aVerifier": true, "kcalEst": true, "temps": 40, "tempsEst": true, "poisson": false}, {"id": "s084", "nom": "Pate chorizo", "type": "plat", "legumes": false, "viande": true, "kcal": 700, "ingredients": ["pâtes", "chorizo"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s085", "nom": "Filet meunière/ riz", "type": "plat", "legumes": false, "viande": false, "kcal": 550, "ingredients": ["filets de poisson", "farine", "beurre", "citron", "riz"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": true}, {"id": "s086", "nom": "Salsifi / steak haché", "type": "plat", "legumes": false, "viande": true, "kcal": 500, "ingredients": ["salsifis", "steaks hachés"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": false}, {"id": "s087", "nom": "Bavette / courgette", "type": "plat", "legumes": true, "viande": true, "kcal": 500, "ingredients": ["bavettes", "courgettes"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s088", "nom": "Filet mignon mojette", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["filet mignon de porc", "mojettes"], "aVerifier": true, "kcalEst": true, "temps": 50, "tempsEst": true, "poisson": false}, {"id": "s089", "nom": "Poisson riz", "type": "plat", "legumes": false, "viande": false, "kcal": 450, "ingredients": ["poisson", "riz"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": true}, {"id": "s090", "nom": "Liguine poireau crevette", "type": "plat", "legumes": true, "viande": false, "kcal": 600, "ingredients": ["linguine", "poireaux", "crevettes", "crème fraîche"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": true}, {"id": "s091", "nom": "Tarte chèvre épinards boursin saumon", "type": "plat", "legumes": true, "viande": false, "kcal": 650, "ingredients": ["pâte brisée", "chèvre", "épinards", "boursin", "saumon"], "aVerifier": true, "kcalEst": true, "temps": 45, "tempsEst": true, "poisson": true}, {"id": "s092", "nom": "Cordon bleu / riz petit pois", "type": "plat", "legumes": true, "viande": true, "kcal": 700, "ingredients": ["cordons bleus", "riz", "petits pois"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": false}, {"id": "s093", "nom": "Pate garnie", "type": "plat", "legumes": false, "viande": false, "kcal": 650, "ingredients": ["pâtes"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s094", "nom": "Lapin moutarde / lentille", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["lapin", "moutarde", "lentilles"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s095", "nom": "Quenelle brochet / salade endive", "type": "plat", "legumes": false, "viande": false, "kcal": 450, "ingredients": ["quenelles de brochet", "endives", "vinaigrette"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s096", "nom": "Lentilles petit salé", "type": "plat", "legumes": false, "viande": true, "kcal": 700, "ingredients": ["lentilles", "petit salé", "carottes", "oignon"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s097", "nom": "Poulet pané / salsifis pdt", "type": "plat", "legumes": false, "viande": true, "kcal": 600, "ingredients": ["poulet pané", "salsifis", "pommes de terre"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s098", "nom": "Fajitas bœuf", "type": "plat", "legumes": false, "viande": true, "kcal": 650, "ingredients": ["tortillas", "bœuf", "poivrons", "oignons"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s099", "nom": "Velouté carotte", "type": "soupe", "legumes": false, "viande": false, "kcal": 150, "ingredients": ["carottes", "pomme de terre", "bouillon"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s100", "nom": "Risotto brocolis champignon", "type": "plat", "legumes": true, "viande": false, "kcal": 550, "ingredients": ["riz à risotto", "brocolis", "champignons", "parmesan", "bouillon"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}, {"id": "s101", "nom": "Croc veggie/ haricot vert", "type": "plat", "legumes": true, "viande": false, "kcal": 400, "ingredients": ["croques végétariens", "haricots verts"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s102", "nom": "Endive jambon", "type": "plat", "legumes": false, "viande": true, "kcal": 450, "ingredients": ["endives", "jambon", "béchamel", "fromage râpé"], "aVerifier": true, "kcalEst": true, "temps": 50, "tempsEst": true, "poisson": false}, {"id": "s103", "nom": "Steak à cheval / pate", "type": "plat", "legumes": false, "viande": true, "kcal": 700, "ingredients": ["steaks hachés", "œufs", "pâtes"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s104", "nom": "Bavette petit pois", "type": "plat", "legumes": true, "viande": true, "kcal": 550, "ingredients": ["bavettes", "petits pois"], "aVerifier": true, "kcalEst": true, "temps": 20, "tempsEst": true, "poisson": false}, {"id": "s105", "nom": "Riz cantonnais", "type": "plat", "legumes": false, "viande": true, "kcal": 550, "ingredients": ["riz", "jambon", "œufs", "petits pois"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": false}, {"id": "s106", "nom": "Soupe petit pois courgettes", "type": "soupe", "legumes": true, "viande": false, "kcal": 180, "ingredients": ["petits pois", "courgettes", "bouillon"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s107", "nom": "Pate broco saumon", "type": "plat", "legumes": true, "viande": false, "kcal": 600, "ingredients": ["pâtes", "brocolis", "saumon"], "aVerifier": true, "kcalEst": true, "temps": 25, "tempsEst": true, "poisson": true}, {"id": "s108", "nom": "Haricots vert porc barbecue", "type": "plat", "legumes": true, "viande": true, "kcal": 550, "ingredients": ["haricots verts", "porc", "sauce barbecue"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s109", "nom": "Cannelloni ricotta épinard", "type": "plat", "legumes": true, "viande": false, "kcal": 600, "ingredients": ["cannelloni", "ricotta", "épinards", "sauce tomate"], "aVerifier": true, "kcalEst": true, "temps": 60, "tempsEst": true, "poisson": false}, {"id": "s110", "nom": "Mojette / saucisses", "type": "plat", "legumes": false, "viande": true, "kcal": 700, "ingredients": ["mojettes", "saucisses"], "aVerifier": true, "kcalEst": true, "temps": 40, "tempsEst": true, "poisson": false}, {"id": "s111", "nom": "Quenelle / riz", "type": "plat", "legumes": false, "viande": false, "kcal": 500, "ingredients": ["quenelles", "riz"], "aVerifier": true, "kcalEst": true, "temps": 30, "tempsEst": true, "poisson": false}, {"id": "s112", "nom": "Velouté de radis noir carottes", "type": "soupe", "legumes": false, "viande": false, "kcal": 150, "ingredients": ["radis noir", "carottes", "bouillon"], "aVerifier": true, "kcalEst": true, "temps": 35, "tempsEst": true, "poisson": false}];
+const SEEDV=4;
+const seedCopy=()=>SEED.map(r=>Object.assign({},r,{ingredients:r.ingredients.slice()}));
+const S=Object.assign({recettes:[],propo:null,courses:null,quotidien:[]},load()||{});
+S.crit=Object.assign({nb:5,nbLeg:2,nbViande:3,nbPoisson:1,nbExpress:1,mode:'neutre'},S.crit||{});
+if(!S.seeded){S.recettes=S.recettes.concat(seedCopy());S.seeded=1;S.seedV=SEEDV}
+if((S.seedV||1)<2){ // ajoute les estimations kcal / temps aux recettes d'origine sans écraser une valeur saisie
+  const m=Object.fromEntries(SEED.map(r=>[r.id,r]));
+  S.recettes.forEach(r=>{const o=m[r.id];if(!o)return;
+    if(r.kcal==null||r.kcal===''){r.kcal=o.kcal;r.kcalEst=true}
+    if(r.temps==null){r.temps=o.temps;r.tempsEst=true}});
+  S.seedV=Math.max(S.seedV||1,2)}
+if(S.seedV<3){const m=Object.fromEntries(SEED.map(r=>[r.id,r]));S.recettes.forEach(r=>{if(r.poisson==null)r.poisson=!!(m[r.id]&&m[r.id].poisson)});S.seedV=3}
+if(S.seedV<4){S.recettes.forEach(r=>{if(/quenelle/i.test(r.nom))r.poisson=false});S.seedV=4} // quenelles : pas du poisson (choix de Flavien)
+save();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const byId=id=>S.recettes.find(r=>r.id===id);
+const ico=(n,c='i')=>`<svg class="${c}"><use href="#i-${n}"/></svg>`;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TYPES={plat:'Plat',soupe:'Soupe',salade:'Salade froide'};
+const has=v=>v!=null&&v!=='';
+const EXPRESS=20; // express = temps de préparation de 20 min ou moins
+const isExp=r=>has(r.temps)&&Number(r.temps)<=EXPRESS;
+// icône selon la famille du plat (déduite du nom, purement visuel)
+const family=r=>{const n=r.nom.toLowerCase();
+  if(r.type==='soupe'||/soupe|velouté/.test(n))return'soup';if(r.type==='salade')return'salad';
+  if(/quiche|tarte|pizza|flamen/.test(n))return'pie';if(/tartine|croq|wrap|fajitas/.test(n))return'bread';
+  if(/p[aâ]te|spaghetti|lasagne|coquillette|cannelloni|liguine|ramen/.test(n))return'pasta';
+  if(/poisson|saumon|colin|crevette|brandade|quenelle|meunière|thon/.test(n))return'fish';
+  return r.viande?'meat':'leaf'};
+const hue=id=>'c'+([...String(id)].reduce((s,c)=>s+c.charCodeAt(0),0)%4);
+const avatar=r=>`<div class="av ${hue(r.id)}">${ico(family(r))}</div>`;
+const kcalTag=r=>has(r.kcal)?`<span class="tag${r.kcalEst?' est':''}">${ico('flame')}${r.kcalEst?'≈ ':''}${esc(r.kcal)} kcal</span>`:`<span class="tag est">${ico('flame')}kcal ?</span>`;
+const timeTag=r=>has(r.temps)?`<span class="tag${r.tempsEst?' est':''}">${ico('clock')}${r.tempsEst?'≈ ':''}${esc(r.temps)} min</span>`:`<span class="tag est">${ico('clock')}min ?</span>`;
+const tagsHtml=r=>`<div class="tags">${kcalTag(r)}${timeTag(r)}${r.type!=='plat'?`<span class="tag b">${ico(r.type==='soupe'?'soup':'salad')}${TYPES[r.type]}</span>`:''}${r.legumes?`<span class="tag b">${ico('leaf')}Légumes verts</span>`:''}${r.viande?`<span class="tag b">${ico('meat')}Viande</span>`:''}${r.poisson?`<span class="tag b">${ico('fish')}Poisson</span>`:''}${isExp(r)?`<span class="tag b">${ico('bolt')}Express</span>`:''}${r.aVerifier?'<span class="tag warn">Ingrédients à vérifier</span>':''}</div>`;
+
+/* ---------- navigation ---------- */
+const PAGES={recettes:['Recettes','Lance le dé, on s\'occupe du menu','dice'],courses:['Courses','Coche au fil du magasin','cart'],parametres:['Paramètres','Tes recettes, ingrédients, kcal et temps','gear']};
+const show=()=>{let p=location.hash.slice(1);if(!PAGES[p])p='recettes';
+  for(const k in PAGES)$('p-'+k).classList.toggle('hide',k!==p);
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+  $('title').textContent=PAGES[p][0];$('subtitle').textContent=PAGES[p][1];$('logoIcon').innerHTML=`<use href="#i-${PAGES[p][2]}"/>`;
+  if(p==='recettes')renderPropo();if(p==='courses')renderCourses();if(p==='parametres')renderList();badge();window.scrollTo(0,0)};
+window.addEventListener('hashchange',show);
+function counts(){const C=S.courses,Q=S.quotidien;
+  const tot=(C?C.items.reduce((s,it)=>s+it.ing.length,0):0)+Q.length,done=(C?Object.values(C.checked).filter(Boolean).length:0)+Q.filter(q=>q.ok).length;return{tot,done}}
+function badge(){const b=$('navBadge'),{tot,done}=counts(),left=tot-done;
+  b.textContent=left;b.classList.toggle('hide',left<=0)}
+
+/* ---------- critères ---------- */
+const MODEHELP={hiver:'Une soupe pour la semaine, en plus des repas.',ete:'Une salade froide pour la semaine, en plus des repas.',neutre:'Ni soupe ni salade ajoutée.'};
+const setMode=m=>{S.crit.mode=m;document.querySelectorAll('#mode button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('modeHelp').textContent=MODEHELP[m];save()};
+const MAX={nb:14,nbLeg:14,nbViande:14,nbPoisson:14,nbExpress:14},MIN={nb:1,nbLeg:0,nbViande:0,nbPoisson:0,nbExpress:0};
+const drawCtr=()=>document.querySelectorAll('.ctr').forEach(c=>c.querySelector('output').textContent=S.crit[c.dataset.k]);
+document.querySelectorAll('.ctr').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=c.dataset.k;
+  S.crit[k]=Math.min(MAX[k],Math.max(MIN[k],(S.crit[k]||0)+Number(b.dataset.d)));save();drawCtr()}));
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+drawCtr();setMode(S.crit.mode);
+
+/* ---------- tirage ---------- */
+// Cherche au hasard une combinaison qui respecte exactement les nombres demandés.
+const CRITS=[['nbLeg',r=>!!r.legumes,'avec légumes verts'],['nbViande',r=>!!r.viande,'avec viande'],['nbPoisson',r=>!!r.poisson,'avec poisson'],['nbExpress',isExp,'express']];
+function tirage(c){
+  const pool=S.recettes.filter(r=>r.type==='plat');
+  if(!pool.length)return{ids:[],msg:'Aucun plat dans tes recettes. Ajoute-en dans Paramètres.'};
+  const n=Math.min(c.nb,pool.length);
+  const gapOf=pick=>CRITS.reduce((g,[k,f])=>g+Math.abs(pick.filter(f).length-c[k]),0);
+  let best=null,bestGap=1e9;
+  for(let t=0;t<6000;t++){
+    const pick=shuffle(pool).slice(0,n),gap=gapOf(pick);
+    if(gap<bestGap){bestGap=gap;best=pick}
+    if(gap===0)break;
+  }
+  const msgs=[];
+  if(n<c.nb)msgs.push(`Seulement ${pool.length} plat(s) disponible(s) pour ${c.nb} repas demandés.`);
+  if(bestGap>0)msgs.push('Critères impossibles à tenir exactement, meilleur tirage trouvé : '+CRITS.filter(([k,f])=>best.filter(f).length!==c[k]).map(([k,f,l])=>`${best.filter(f).length} ${l} (demandé ${c[k]})`).join(', ')+'.');
+  return{ids:best.map(r=>r.id),msg:msgs.join(' ')};
+}
+function extra(mode){
+  const type=mode==='hiver'?'soupe':mode==='ete'?'salade':null;if(!type)return{id:null,msg:''};
+  const p=S.recettes.filter(r=>r.type===type);
+  if(!p.length)return{id:null,msg:`Mode ${mode==='hiver'?'hiver':'été'} : aucune ${TYPES[type].toLowerCase()} dans tes recettes.`};
+  return{id:shuffle(p)[0].id,msg:''};
+}
+$('tirer').addEventListener('click',()=>{
+  const b=$('tirer');b.classList.remove('roll');void b.offsetWidth;b.classList.add('roll');
+  const c=S.crit;const t=tirage(c),x=extra(c.mode);
+  S.propo={ids:t.ids,extra:x.id,mode:c.mode,msg:[t.msg,x.msg].filter(Boolean).join(' ')};save();renderPropo(true);
+  setTimeout(()=>$('propo').scrollIntoView({behavior:'smooth',block:'start'}),150);
+});
+function swap(i){ // remplace un repas par un autre au profil identique (légumes / viande)
+  const P=S.propo;
+  if(i==='x'){const cur=byId(P.extra);const p=S.recettes.filter(r=>r.type===cur.type&&r.id!==cur.id);if(!p.length)return toast('Pas d\'autre choix possible');P.extra=shuffle(p)[0].id}
+  else{const cur=byId(P.ids[i]);
+    const p=S.recettes.filter(r=>r.type==='plat'&&!P.ids.includes(r.id)&&CRITS.every(([k,f])=>f(r)===f(cur)));
+    if(!p.length)return toast('Aucune autre recette avec le même profil');
+    P.ids[i]=shuffle(p)[0].id}
+  save();renderPropo();
+}
+function renderPropo(anim){
+  const P=S.propo,el=$('propo');
+  if(!S.recettes.length){el.innerHTML=`<div class="card empty-st"><div class="av c0">${ico('plate')}</div><b>Aucune recette pour l'instant</b>Ajoute tes recettes dans Paramètres.<div class="btns" style="justify-content:center"><a class="btn" href="#parametres">Aller aux paramètres</a></div></div>`;return}
+  if(!P){el.innerHTML=`<div class="empty-st"><div class="av c1">${ico('dice')}</div><b>Prêt à jouer ?</b>Règle tes critères puis lance le dé : ${S.recettes.length} recettes en jeu.</div>`;return}
+  P.ids=P.ids.filter(byId);if(P.extra&&!byId(P.extra))P.extra=null;
+  const list=P.ids.map(byId),all=P.extra?[...list,byId(P.extra)]:list;
+  const kn=all.filter(r=>has(r.kcal)),tn=all.filter(r=>has(r.temps));
+  const tot=kn.reduce((s,r)=>s+Number(r.kcal),0),tps=tn.reduce((s,r)=>s+Number(r.temps),0);
+  const anyEst=all.some(r=>r.kcalEst||r.tempsEst),miss=all.length-Math.min(kn.length,tn.length);
+  const hm=m=>m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min';
+  const card=(r,i,k)=>`<div class="card meal${anim?' pop':''}" style="animation-delay:${k*60}ms">${avatar(r)}<div><h3>${esc(r.nom)}</h3>${tagsHtml(r)}</div><button class="icon b" data-swap="${i}" aria-label="Changer cette recette" title="Changer">${ico('refresh')}</button></div>`;
+  el.innerHTML=(P.msg?`<div class="alert"><b>À noter :</b> ${esc(P.msg)}</div>`:'')+
+    `<div class="stats" style="margin-bottom:6px"><div class="stat"><b>${all.length}</b><span>recettes</span></div><div class="stat"><b>${anyEst?'≈ ':''}${kn.length?Math.round(tot/kn.length):'?'}</b><span>kcal / repas</span></div><div class="stat"><b>${anyEst?'≈ ':''}${hm(tps)}</b><span>de cuisine</span></div></div>`+
+    (anyEst||miss?`<p class="mute" style="margin:0 4px 6px">${anyEst?'≈ : valeurs estimées par Claude, à corriger dans Paramètres. ':''}${miss?miss+' recette(s) sans valeur, non comptée(s).':''}</p>`:'')+
+    `<div class="sect">${ico('plate')}Repas de la semaine</div>`+list.map((r,i)=>card(r,i,i)).join('')+
+    (P.extra?`<div class="sect">${ico(P.mode==='hiver'?'snow':'sun')}${P.mode==='hiver'?'Soupe de la semaine':'Salade froide de la semaine'}</div>`+card(byId(P.extra),'x',list.length):'')+
+    `<button class="btn full big" id="valider" style="margin-top:6px">${ico('cart')}Valider et créer la liste de courses</button>`;
+  el.querySelectorAll('[data-swap]').forEach(b=>b.addEventListener('click',()=>swap(b.dataset.swap==='x'?'x':+b.dataset.swap)));
+  $('valider').addEventListener('click',()=>{
+    S.courses={date:new Date().toLocaleDateString('fr-FR'),items:all.map(r=>({id:r.id,nom:r.nom,ing:(r.ingredients||[]).slice()})),checked:{}};
+    S.quotidien=[]; // les produits du quotidien repartent à zéro à chaque nouvelle liste
+    save();location.hash='courses';toast('Liste de courses créée');
+  });
+}
+
+/* ---------- courses ---------- */
+/* ---------- rayons et supermarchés ---------- */
+const RAYONS0=[['fl','Fruits et légumes'],['bv','Boucherie et volaille'],['po','Poissonnerie'],['ct','Charcuterie et traiteur'],['cr','Crèmerie'],['bo','Boulangerie'],['es','Épicerie salée'],['su','Épicerie sucrée'],['sg','Surgelés'],['bs','Boissons'],['he','Hygiène et entretien'],['nc','Non classé']];
+// Pré-classement proposé par Claude (à vérifier). Un ingrédient absent de cette table va dans « Non classé ».
+const RAYON_PROPOSE={fl:['ail','avocats','basilic','brocolis','carottes','champignons','chou blanc','chou-fleur','ciboule','citron','citron vert','concombre','courgettes','endives','haricots verts','haricots beurre','légumes pour soupe','menthe','mâche','oignon','oignons','oignons rouges','poireaux','pois gourmands','poivrons','pomme de terre','pommes de terre','radis noir','salade verte','tomate','tomates','épinards'],
+bv:['bavettes','boulettes de bœuf','bœuf','bœuf haché','chair à farcir','cuisses de dinde','côtes de porc','dinde','escalopes de dinde panées','escalopes milanaises','filet mignon de porc','foie',"gigot d'agneau",'lapin','merguez','porc','poulet','poulet entier','poulet pané','saucisses','steaks hachés','viande rouge','viandes pour barbecue (saucisses, merguez, brochettes…)','échine de porc','petit salé'],
+po:['colin','crevettes','filets de poisson','poisson','poisson blanc','saumon','saumon fumé'],
+ct:['chorizo','jambon','knackis','lardons','cordons bleus','brandade','quenelles','quenelles de brochet','tartinade','pizza','croques végétariens','steaks végétaux','pâte brisée','pâte feuilletée','pâte à flammekueche'],
+cr:['beurre','boursin','chèvre','comté','crème fraîche','emmental râpé','fromage','fromage râpé','mozzarella','parmesan','ricotta','œufs'],
+bo:['pain','pain de mie'],
+es:['bouillon','cannelloni','coquillettes','cornichons','coulis de tomate','crème de truffe','curry',"huile d'olive",'lait de coco','linguine','mayonnaise','moutarde','nouilles ramen','pesto','pâtes','pâtes à lasagne','riz','riz à risotto','sauce','sauce barbecue','sauce teriyaki','sauce tomate','semoule','spaghetti','thon','vinaigrette','béchamel','tortillas','petits pois','salsifis','maïs','haricots coco','mojettes','lentilles'],
+su:['farine'],sg:['poisson pané','nuggets','gyozas']};
+const norm=t=>String(t).trim().toLowerCase();
+if(!S.rayons){S.rayons=RAYONS0.map(([id,nom])=>({id,nom}));S.rayonOf={};
+  for(const k in RAYON_PROPOSE)RAYON_PROPOSE[k].forEach(g=>S.rayonOf[norm(g)]=k);
+  S.magasins=[];S.magasin='';S.ordreDefaut=S.rayons.map(r=>r.id);S.vue='recette'}
+const rayonOf=t=>{const id=S.rayonOf[norm(t)];return S.rayons.some(r=>r.id===id)?id:'nc'};
+const curOrder=()=>{const m=S.magasins.find(x=>x.id===S.magasin);const o=(m?m.ordre:S.ordreDefaut).filter(id=>S.rayons.some(r=>r.id===id));
+  S.rayons.forEach(r=>{if(!o.includes(r.id))o.push(r.id)});return o};
+const setOrder=o=>{const m=S.magasins.find(x=>x.id===S.magasin);if(m)m.ordre=o;else S.ordreDefaut=o;save()};
+const rayonSelect=(key,cur)=>`<select class="rsel" data-ray="${esc(key)}" aria-label="Rayon de ${esc(key)}">${S.rayons.map(r=>`<option value="${esc(r.id)}"${r.id===cur?' selected':''}>${esc(r.nom)}</option>`).join('')}</select>`;
+
+/* ---------- courses ---------- */
+let editIdx=null,editAsk=null,rayEdit=false,magDel=false;
+function quotidienHtml(){const Q=S.quotidien;
+  return `<div class="card"><div style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><div class="av c1" style="width:42px;height:42px;border-radius:14px">${ico('home')}</div><div><h3>Produits du quotidien</h3><div class="mute">Vidés à chaque nouvelle liste validée</div></div></div>
+  ${qForm()}
+  ${Q.length?Q.map(q=>`<label class="check${q.ok?' done':''}"><input type="checkbox" data-q="${esc(q.id)}"${q.ok?' checked':''}><span>${esc(q.nom)}</span><button type="button" class="del" data-qdel="${esc(q.id)}" aria-label="Retirer ${esc(q.nom)}">${ico('x')}</button></label>`).join(''):'<p class="mute" style="margin:6px 0 0">Aucun produit pour l\'instant.</p>'}</div>`}
+const qForm=()=>`<form class="add" id="qForm"><input type="text" id="qInput" placeholder="Produit du quotidien : lait, pain…" aria-label="Ajouter un produit du quotidien"><button class="btn small" type="submit">Ajouter</button></form>`;
+function recipeCard(it,i){const C=S.courses,r=byId(it.id)||{id:it.nom,nom:it.nom,type:'plat'};
+  const head=`<div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">${avatar(r).replace('class="av','style="width:42px;height:42px;border-radius:14px" class="av')}`;
+  if(editIdx===i){
+    return `<div class="card edit">${head}<input type="text" id="eNom" value="${esc(it.nom)}" aria-label="Nom de la recette"></div>
+    <div id="eList">${it.ing.map(g=>`<div class="eline"><input type="text" value="${esc(g)}" aria-label="Ingrédient"><button type="button" class="del" data-erm aria-label="Retirer">${ico('x')}</button></div>`).join('')}</div>
+    <button type="button" class="btn ghost small" id="eAdd" style="margin-top:6px">+ Ajouter un ingrédient</button>
+    ${editAsk?`<div class="alert" style="margin:12px 0 0">Le nom <b>et</b> les ingrédients ont changé. Créer la nouvelle recette « ${esc(editAsk.nom)} » dans Paramètres ?<div class="btns"><button class="btn small" id="eYes">Oui, créer la recette</button><button class="btn ghost small" id="eNo">Non, cette semaine seulement</button></div></div>`
+      :`<div class="btns"><button class="btn small" id="eSave">${ico('check')}Enregistrer</button><button class="btn ghost small" id="eCancel">Annuler</button></div>`}</div>`}
+  return `<div class="card">${head}<h3 style="flex:1">${esc(it.nom)}</h3><button class="icon b" data-eidx="${i}" aria-label="Modifier ${esc(it.nom)}" title="Modifier">${ico('edit')}</button></div>${it.ing.length?it.ing.map((g,j)=>{const k=i+'-'+j,on=!!C.checked[k];return `<label class="check${on?' done':''}"><input type="checkbox" data-k="${k}"${on?' checked':''}><span>${esc(g)}</span></label>`}).join(''):'<p class="mute" style="margin:0">Aucun ingrédient renseigné pour cette recette.</p>'}</div>`}
+// regroupe tous les articles (recettes + quotidien) par ingrédient puis par rayon
+function groups(){const C=S.courses,map=new Map();
+  const add=(name,ref,from)=>{const k=norm(name);if(!map.has(k))map.set(k,{key:k,nom:name,refs:[],from:[]});const g=map.get(k);g.refs.push(ref);if(!g.from.includes(from))g.from.push(from)};
+  S.quotidien.forEach(q=>add(q.nom,{q:q.id},'Quotidien'));
+  if(C)C.items.forEach((it,i)=>it.ing.forEach((g,j)=>add(g,{k:i+'-'+j},it.nom)));
+  const isOn=ref=>ref.q?!!(S.quotidien.find(x=>x.id===ref.q)||{}).ok:!!C.checked[ref.k];
+  const by={};map.forEach(g=>{g.on=g.refs.every(isOn);(by[rayonOf(g.nom)]||(by[rayonOf(g.nom)]=[])).push(g)});
+  return curOrder().filter(id=>by[id]).map(id=>({id,nom:S.rayons.find(r=>r.id===id).nom,items:by[id].sort((a,b)=>a.nom.localeCompare(b.nom,'fr'))}))}
+function rayonView(){const G=groups();
+  const mags=`<div class="magbar"><select id="magSel" aria-label="Supermarché"><option value="">Ordre par défaut</option>${S.magasins.map(m=>`<option value="${esc(m.id)}"${m.id===S.magasin?' selected':''}>${esc(m.nom)}</option>`).join('')}</select><button class="btn ghost small" id="rayEditBtn">${rayEdit?'Terminé':'Ranger les rayons'}</button></div>`;
+  let panel='';
+  if(rayEdit){const o=curOrder();
+    panel=`<div class="card tint"><h3 style="margin-bottom:4px">Ordre des rayons ${S.magasin?'chez '+esc(S.magasins.find(m=>m.id===S.magasin).nom):'(par défaut)'}</h3><p class="mute" style="margin:0 0 6px">Enregistré automatiquement pour ce supermarché.</p>
+    ${o.map((id,n)=>{const r=S.rayons.find(x=>x.id===id);return `<div class="rrow"><input type="text" value="${esc(r.nom)}" data-rname="${esc(id)}" aria-label="Nom du rayon"><button class="icon" data-up="${n}" aria-label="Monter"${n?'':' disabled'}>↑</button><button class="icon" data-down="${n}" aria-label="Descendre"${n<o.length-1?'':' disabled'}>↓</button>${id==='nc'?'<span style="width:40px"></span>':`<button class="del" data-rdel="${esc(id)}" aria-label="Supprimer le rayon">${ico('trash')}</button>`}</div>`}).join('')}
+    <form class="add" id="rayAdd" style="margin-top:10px"><input type="text" id="rayNew" placeholder="Nouveau rayon" aria-label="Nouveau rayon"><button class="btn small" type="submit">Ajouter</button></form>
+    <h3 style="margin:14px 0 4px">Supermarchés</h3>
+    <form class="add" id="magAdd"><input type="text" id="magNew" placeholder="Nom du supermarché" aria-label="Nouveau supermarché"><button class="btn small" type="submit">Créer</button></form>
+    ${S.magasin?(magDel?`<div class="btns"><button class="btn danger small" id="magDelOk">Supprimer ce supermarché</button><button class="btn ghost small" id="magDelNo">Annuler</button></div>`:`<div class="btns"><button class="btn warn small" id="magDelBtn">Supprimer le supermarché affiché</button></div>`):''}
+    </div>`}
+  return mags+panel+(G.length?G.map(g=>`<div class="card"><div class="rhead"><h3>${esc(g.nom)}</h3><span class="mute">${g.items.filter(x=>x.on).length} / ${g.items.length}</span></div>
+    ${g.items.map(x=>`<div class="check rline${x.on?' done':''}"><input type="checkbox" data-grp="${esc(x.key)}"${x.on?' checked':''} aria-label="${esc(x.nom)}"><div style="flex:1"><span>${esc(x.nom)}</span><div class="from">${esc(x.from.join(' · '))}</div></div>${rayonSelect(x.key,rayonOf(x.nom))}</div>`).join('')}</div>`).join('')
+    :'<div class="card empty-st"><b>Rien à ranger</b>Ajoute des produits ou valide un tirage.</div>')}
+function renderCourses(){
+  const C=S.courses,el=$('courses');badge();
+  const {tot:total,done}=counts(),pc=total?Math.round(done/total*100):0,vue=S.vue||'recette';
+  el.innerHTML=(total&&done===total?`<div class="bravo">Bravo, tout est dans le caddie !</div>`:'')+
+    `<div class="card tint"><div class="head"><div class="ring" style="--p:${pc}"><div>${pc}%</div></div><div><h3>${C?'Liste du '+esc(C.date):'Liste de courses'}</h3><div class="mute">${done} / ${total} articles cochés</div></div></div>
+    <div class="btns"><button class="btn ghost small" id="copyList">${ico('copy')}Copier la liste</button><button class="btn ghost small" id="uncheck">${ico('refresh')}Tout décocher</button></div></div>
+    <div class="seg vue" id="vueSeg"><button type="button" data-v="recette" class="${vue==='recette'?'on':''}">${ico('plate')}Par recette</button><button type="button" data-v="rayon" class="${vue==='rayon'?'on':''}">${ico('cart')}Par rayon</button></div>`+
+    (vue==='rayon'?`<div class="card">${qForm()}</div>`+rayonView():
+    quotidienHtml()+
+    (C?C.items.map(recipeCard).join('')
+    :`<div class="card empty-st"><div class="av c0">${ico('dice')}</div><b>Pas encore de recettes</b>Fais un tirage dans Recettes puis valide-le pour ajouter leurs ingrédients.<div class="btns" style="justify-content:center"><a class="btn" href="#recettes">${ico('dice')}Aller aux recettes</a></div></div>`));
+  bindCourses();
+}
+function bindCourses(){const C=S.courses,el=$('courses');
+  const on=(sel,ev,f)=>el.querySelectorAll(sel).forEach(n=>n.addEventListener(ev,e=>f(n,e)));
+  on('#vueSeg button','click',b=>{S.vue=b.dataset.v;editIdx=null;editAsk=null;save();renderCourses()});
+  on('[data-k]','change',c=>{C.checked[c.dataset.k]=c.checked;save();renderCourses()});
+  on('[data-q]','change',c=>{const q=S.quotidien.find(x=>x.id===c.dataset.q);if(q)q.ok=c.checked;save();renderCourses()});
+  on('[data-qdel]','click',(b,e)=>{e.preventDefault();S.quotidien=S.quotidien.filter(x=>x.id!==b.dataset.qdel);save();renderCourses()});
+  on('#qForm','submit',(f,e)=>{e.preventDefault();const v=$('qInput').value.trim();if(!v)return;S.quotidien.push({id:uid(),nom:v,ok:false});save();renderCourses();$('qInput').focus()});
+  // vue par rayon
+  on('[data-grp]','change',c=>{const g=groups().flatMap(x=>x.items).find(x=>x.key===c.dataset.grp);if(!g)return;
+    g.refs.forEach(ref=>{if(ref.q){const q=S.quotidien.find(x=>x.id===ref.q);if(q)q.ok=c.checked}else C.checked[ref.k]=c.checked});save();renderCourses()});
+  on('[data-ray]','change',s=>{S.rayonOf[s.dataset.ray]=s.value;save();renderCourses();toast('Rayon enregistré')});
+  on('#magSel','change',s=>{S.magasin=s.value;magDel=false;save();renderCourses()});
+  on('#rayEditBtn','click',()=>{rayEdit=!rayEdit;magDel=false;renderCourses()});
+  on('[data-up]','click',b=>{const o=curOrder(),n=+b.dataset.up;[o[n-1],o[n]]=[o[n],o[n-1]];setOrder(o);renderCourses()});
+  on('[data-down]','click',b=>{const o=curOrder(),n=+b.dataset.down;[o[n+1],o[n]]=[o[n],o[n+1]];setOrder(o);renderCourses()});
+  on('[data-rname]','change',i=>{const r=S.rayons.find(x=>x.id===i.dataset.rname),v=i.value.trim();if(r&&v){r.nom=v;save();renderCourses()}});
+  on('[data-rdel]','click',b=>{const id=b.dataset.rdel;S.rayons=S.rayons.filter(r=>r.id!==id);for(const k in S.rayonOf)if(S.rayonOf[k]===id)delete S.rayonOf[k];save();renderCourses();toast('Rayon supprimé, ses produits passent en Non classé')});
+  on('#rayAdd','submit',(f,e)=>{e.preventDefault();const v=$('rayNew').value.trim();if(!v)return;S.rayons.push({id:uid(),nom:v});save();renderCourses()});
+  on('#magAdd','submit',(f,e)=>{e.preventDefault();const v=$('magNew').value.trim();if(!v)return;const m={id:uid(),nom:v,ordre:curOrder()};S.magasins.push(m);S.magasin=m.id;save();renderCourses();toast('Supermarché créé avec l\'ordre actuel')});
+  on('#magDelBtn','click',()=>{magDel=true;renderCourses()});on('#magDelNo','click',()=>{magDel=false;renderCourses()});
+  on('#magDelOk','click',()=>{S.magasins=S.magasins.filter(m=>m.id!==S.magasin);S.magasin='';magDel=false;save();renderCourses()});
+  // modification d'une recette depuis la liste
+  on('[data-eidx]','click',b=>{editIdx=+b.dataset.eidx;editAsk=null;renderCourses();$('eNom').focus()});
+  on('#eCancel','click',()=>{editIdx=null;renderCourses()});
+  on('[data-erm]','click',b=>b.parentNode.remove());
+  on('#eAdd','click',()=>{const d=document.createElement('div');d.className='eline';d.innerHTML=`<input type="text" aria-label="Ingrédient"><button type="button" class="del" aria-label="Retirer">${ico('x')}</button>`;d.querySelector('button').addEventListener('click',()=>d.remove());$('eList').appendChild(d);d.querySelector('input').focus()});
+  on('#eSave','click',()=>{const it=C.items[editIdx],nom=$('eNom').value.trim()||it.nom,ing=[...$('eList').querySelectorAll('input')].map(i=>i.value.trim()).filter(Boolean);
+    const nC=nom!==it.nom,iC=JSON.stringify(ing)!==JSON.stringify(it.ing);
+    if(!nC&&!iC){editIdx=null;return renderCourses()}
+    if(nC&&iC){editAsk={nom,ing};return renderCourses()}
+    const r=byId(it.id);if(r){if(nC)r.nom=nom;if(iC)r.ingredients=ing.slice()}
+    applyEdit(editIdx,nom,ing);toast(r?'Enregistré aussi dans la recette':'Enregistré pour cette liste (recette introuvable)')});
+  on('#eYes','click',()=>{const it=C.items[editIdx],o=byId(it.id)||{type:'plat'};
+    const r=Object.assign({},o,{id:uid(),nom:editAsk.nom,ingredients:editAsk.ing.slice(),aVerifier:false});
+    S.recettes.push(r);it.id=r.id;applyEdit(editIdx,editAsk.nom,editAsk.ing);toast('Nouvelle recette ajoutée dans Paramètres')});
+  on('#eNo','click',()=>{applyEdit(editIdx,editAsk.nom,editAsk.ing);toast('Modifié pour cette semaine seulement')});
+  $('uncheck').addEventListener('click',()=>{if(C)C.checked={};S.quotidien.forEach(q=>q.ok=false);save();renderCourses()});
+  $('copyList').addEventListener('click',()=>{const bx=b=>b?'[x] ':'[ ] ';let parts=[];
+    if((S.vue||'recette')==='rayon')parts=groups().map(g=>g.nom+'\n'+g.items.map(x=>bx(x.on)+x.nom).join('\n'));
+    else{if(S.quotidien.length)parts.push('Produits du quotidien\n'+S.quotidien.map(q=>bx(q.ok)+q.nom).join('\n'));
+      if(C)C.items.forEach((it,i)=>parts.push(it.nom+'\n'+it.ing.map((g,j)=>bx(C.checked[i+'-'+j])+g).join('\n')))}
+    copy(parts.join('\n\n'),'Liste copiée')});
+}
+// remplace nom et ingrédients d'une recette de la liste en gardant les cases déjà cochées
+function applyEdit(i,nom,ing){const C=S.courses,it=C.items[i],was={};
+  it.ing.forEach((g,j)=>{if(C.checked[i+'-'+j])was[norm(g)]=1;delete C.checked[i+'-'+j]});
+  it.nom=nom;it.ing=ing.slice();it.ing.forEach((g,j)=>{if(was[norm(g)])C.checked[i+'-'+j]=true});
+  editIdx=null;editAsk=null;save();renderCourses()}
+function copy(txt,ok){try{navigator.clipboard.writeText(txt).then(()=>toast(ok),()=>toast('Copie refusée par le navigateur'))}catch(e){toast('Copie impossible ici')}}
+
+/* ---------- paramètres ---------- */
+let editId=null,delId=null,varIng=null,filt='all',orig=null;
+function openForm(title){$('formTitle').textContent=title;$('formCard').classList.remove('hide');$('formCard').scrollIntoView({behavior:'smooth'})}
+function resetForm(hide=true){editId=null;varIng=null;orig=null;$('form').reset();$('varZone').classList.add('hide');$('fIngLbl').textContent='Ingrédients (un par ligne)';$('estHint').textContent='';if(hide)$('formCard').classList.add('hide')}
+$('fCancel').addEventListener('click',()=>resetForm());
+$('newBtn').addEventListener('click',()=>{resetForm(false);$('fVerif').checked=true;openForm('Nouvelle recette')});
+function fill(r){$('fNom').value=r.nom;$('fType').value=r.type;$('fLeg').checked=!!r.legumes;$('fViande').checked=!!r.viande;$('fPoisson').checked=!!r.poisson;$('fKcal').value=r.kcal??'';$('fTemps').value=r.temps??'';$('fVerif').checked=!r.aVerifier;
+  orig={kcal:String(r.kcal??''),temps:String(r.temps??''),kcalEst:!!r.kcalEst,tempsEst:!!r.tempsEst};
+  $('estHint').textContent=(r.kcalEst||r.tempsEst)?'Les valeurs kcal et minutes sont des estimations. Elles deviennent "confirmées" dès que tu les modifies.':''}
+$('form').addEventListener('submit',e=>{e.preventDefault();
+  const nom=$('fNom').value.trim();if(!nom)return;
+  const k=$('fKcal').value.trim(),t=$('fTemps').value.trim();
+  const kept=varIng?[...document.querySelectorAll('#varList input')].filter(c=>c.checked).map(c=>varIng[+c.dataset.i]):[];
+  const r={id:editId||uid(),nom,type:$('fType').value,legumes:$('fLeg').checked,viande:$('fViande').checked,poisson:$('fPoisson').checked,
+    kcal:k===''?null:Number(k),kcalEst:!!(orig&&orig.kcalEst&&orig.kcal===k&&k!==''),
+    temps:t===''?null:Number(t),tempsEst:!!(orig&&orig.tempsEst&&orig.temps===t&&t!==''),
+    aVerifier:!$('fVerif').checked,ingredients:kept.concat($('fIng').value.split('\n').map(s=>s.trim()).filter(Boolean))};
+  const was=editId;if(editId){S.recettes=S.recettes.map(x=>x.id===editId?r:x)}else S.recettes.push(r);
+  save();toast(was?'Recette modifiée':'Recette ajoutée');resetForm();renderList();
+});
+function variant(id){const r=byId(id);resetForm(false);fill(r);$('fNom').value=r.nom+' (variante)';varIng=(r.ingredients||[]).slice();
+  $('varList').innerHTML=varIng.length?varIng.map((g,i)=>`<label class="check"><input type="checkbox" data-i="${i}" checked><span>${esc(g)}</span></label>`).join(''):'<p class="mute">Aucun ingrédient dans la recette d\'origine.</p>';
+  $('varZone').classList.remove('hide');$('fIngLbl').textContent='Ingrédients à ajouter (un par ligne)';openForm('Variante de « '+r.nom+' »');toast('Décoche les ingrédients à retirer, ajuste les critères')}
+function edit(id){const r=byId(id);resetForm(false);editId=id;fill(r);$('fIng').value=(r.ingredients||[]).join('\n');openForm('Modifier la recette')}
+$('search').addEventListener('input',renderList);
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));renderList()});
+const FILT={all:()=>true,verif:r=>r.aVerifier,plat:r=>r.type==='plat',soupe:r=>r.type==='soupe',salade:r=>r.type==='salade',leg:r=>r.legumes,viande:r=>r.viande,poisson:r=>r.poisson,express:isExp};
+function renderList(){
+  $('storeWarn').innerHTML=storeOk?'':'<div class="alert"><b>Attention :</b> ce navigateur ne permet pas d\'enregistrer. Tes données seront perdues à la fermeture : pense à télécharger la sauvegarde.</div>';
+  const q=$('search').value.trim().toLowerCase();
+  const list=S.recettes.filter(r=>r.nom.toLowerCase().includes(q)&&FILT[filt](r)).sort((a,b)=>a.nom.localeCompare(b.nom,'fr'));
+  $('count').textContent='('+S.recettes.length+')';
+  $('rlist').innerHTML=list.length?list.map(r=>`<div class="meal">${avatar(r)}<div><h3>${esc(r.nom)}</h3>${tagsHtml(r)}<div class="mute" style="margin-top:4px">${(r.ingredients||[]).length} ingrédient(s)</div>
+    ${delId===r.id?`<div class="btns"><button class="btn danger small" data-del-ok="${r.id}">Supprimer</button><button class="btn ghost small" data-del-no>Garder</button></div>`:''}</div>
+    <div class="acts"><button class="icon b" data-edit="${r.id}" aria-label="Modifier" title="Modifier">${ico('edit')}</button><button class="icon" data-var="${r.id}" aria-label="Créer une variante" title="Créer une variante">${ico('branch')}</button><button class="icon" data-del="${r.id}" aria-label="Supprimer" title="Supprimer">${ico('trash')}</button></div></div>`).join('')
+    :`<div class="empty-st"><b>${S.recettes.length?'Aucun résultat':'Aucune recette'}</b></div>`;
+  const on=(sel,f)=>$('rlist').querySelectorAll(sel).forEach(b=>b.addEventListener('click',()=>f(b)));
+  on('[data-edit]',b=>edit(b.dataset.edit));on('[data-var]',b=>variant(b.dataset.var));
+  on('[data-del]',b=>{delId=b.dataset.del;renderList()});on('[data-del-no]',()=>{delId=null;renderList()});
+  on('[data-del-ok]',b=>{S.recettes=S.recettes.filter(r=>r.id!==b.dataset.delOk);delId=null;save();renderList();toast('Recette supprimée')});
+}
+const yes=s=>/^(o|oui|y|yes|x|1|vrai)$/i.test((s||'').trim());
+const num=s=>{const k=(s||'').replace(/[^\d.,]/g,'').replace(',','.');return k===''?null:Number(k)};
+$('bulkBtn').addEventListener('click',()=>{
+  let n=0;const errs=[];
+  $('bulk').value.split('\n').forEach((line,i)=>{if(!line.trim())return;
+    const f=line.split(';').map(s=>s.trim());if(!f[0])return errs.push(i+1);
+    const t=(f[4]||'plat').toLowerCase();const type=t.startsWith('sou')?'soupe':t.startsWith('sal')?'salade':'plat';
+    S.recettes.push({id:uid(),nom:f[0],legumes:yes(f[1]),viande:yes(f[2]),poisson:yes(f[3]),type,kcal:num(f[5]),kcalEst:false,temps:num(f[6]),tempsEst:false,aVerifier:false,ingredients:(f[7]||'').split(',').map(s=>s.trim()).filter(Boolean)});n++});
+  save();renderList();$('bulk').value='';toast(n+' recette(s) importée(s)'+(errs.length?', lignes ignorées : '+errs.join(', '):''));
+});
+/* ---------- sauvegarde : export / import ---------- */
+const APPID='menuCourses';
+const today=()=>new Date().toISOString().slice(0,10);
+const frDate=iso=>{try{return new Date(iso).toLocaleDateString('fr-FR')}catch(e){return iso}};
+const backupObj=()=>({app:APPID,format:1,exportedAt:new Date().toISOString(),data:S});
+const markExport=()=>{S.lastExport=new Date().toISOString();save();renderSave()};
+function renderSave(){
+  const d=S.lastExport?Math.floor((Date.now()-new Date(S.lastExport))/864e5):null;
+  $('saveInfo').innerHTML=(storeOk?'Chaque action est enregistrée automatiquement sur cet appareil (recettes, critères, menu, cases cochées, rayons). ':'')+
+    'Le fichier de sauvegarde sert de secours si tu changes de téléphone ou vides le navigateur.<br><b>Dernière sauvegarde téléchargée : '+(S.lastExport?frDate(S.lastExport)+(d>0?' (il y a '+d+' jour'+(d>1?'s':'')+')':' (aujourd\'hui)'):'jamais')+'</b>'+
+    (S.lastExport==null||d>30?'<br><span style="color:var(--amber)">Pense à en télécharger une.</span>':'');
+}
+// Contrôle le contenu d'une sauvegarde. Renvoie {kind:'full'|'recettes', data, resume} ou lève une erreur.
+const cleanRec=list=>{const n=v=>v==null||v===''||isNaN(Number(v))?null:Number(v);
+  return list.filter(r=>r&&r.nom).map(r=>({id:String(r.id||uid()),nom:String(r.nom),type:['plat','soupe','salade'].includes(r.type)?r.type:'plat',legumes:!!r.legumes,viande:!!r.viande,poisson:!!r.poisson,kcal:n(r.kcal),kcalEst:!!r.kcalEst,temps:n(r.temps),tempsEst:!!r.tempsEst,ingredients:Array.isArray(r.ingredients)?r.ingredients.map(String):[],aVerifier:!!r.aVerifier}))};
+function parseBackup(txt){
+  const o=JSON.parse(txt);
+  if(o&&o.app===APPID&&o.data&&typeof o.data==='object'&&Array.isArray(o.data.recettes)){
+    const d=Object.assign({},o.data);d.recettes=cleanRec(d.recettes);
+    const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+    ['crit','rayonOf'].forEach(k=>{if(k in d&&!isObj(d[k]))delete d[k]});
+    ['quotidien','rayons','magasins','ordreDefaut'].forEach(k=>{if(k in d&&!Array.isArray(d[k]))delete d[k]});
+    if(d.courses&&!(isObj(d.courses)&&Array.isArray(d.courses.items)))d.courses=null;
+    if(d.propo&&!(isObj(d.propo)&&Array.isArray(d.propo.ids)))d.propo=null;
+    if(!Array.isArray(d.rayons)){delete d.rayons;delete d.rayonOf} // rayons repartent du pré-classement
+    return {kind:'full',data:d,resume:`Sauvegarde du ${frDate(o.exportedAt)} : ${d.recettes.length} recette(s)${d.courses?', une liste de courses du '+esc(d.courses.date):''}${d.magasins&&d.magasins.length?', '+d.magasins.length+' supermarché(s)':''}.`}}
+  if(o&&Array.isArray(o.recettes)){ // ancien format : recettes seules
+    const r=cleanRec(o.recettes);return {kind:'recettes',data:r,resume:`Ancienne sauvegarde : ${r.length} recette(s) seulement (menu, liste et rayons ne changent pas).`}}
+  throw new Error('format');
+}
+let pending=null;
+function askImport(txt){
+  try{pending=parseBackup(txt)}catch(e){pending=null;$('importZone').innerHTML='';return toast('Fichier illisible, rien n\'a été modifié')}
+  if(pending.kind==='full'&&!pending.data.recettes.length||pending.kind==='recettes'&&!pending.data.length){pending=null;return toast('Sauvegarde vide, rien n\'a été modifié')}
+  $('importZone').innerHTML=`<div class="alert" style="margin-top:12px">${pending.resume}<br><b>${pending.kind==='full'?'Toutes tes données actuelles seront remplacées.':'Tes recettes actuelles seront remplacées.'}</b> Astuce : télécharge d'abord une sauvegarde de l'état actuel.</div><div class="btns"><button class="btn danger" id="impOk">Oui, remplacer</button><button class="btn ghost" id="impNo">Annuler</button></div>`;
+  $('impNo').addEventListener('click',()=>{pending=null;$('importZone').innerHTML=''});
+  $('impOk').addEventListener('click',()=>{const p=pending;pending=null;$('importZone').innerHTML='';$('restore').value='';
+    if(p.kind==='recettes'){S.recettes=p.data;S.propo=null;save();renderList();renderSave();return toast(p.data.length+' recette(s) restaurée(s)')}
+    for(const k of Object.keys(S))delete S[k];Object.assign(S,p.data);save();
+    if(storeOk){location.hash='recettes';location.reload()}else{show();toast('Données restaurées (non enregistrées sur ce navigateur)')}});
+  $('importZone').scrollIntoView({behavior:'smooth',block:'center'});
+}
+// dans l'aperçu claude.ai, le téléchargement passe par la plateforme
+const inClaude=!!(window.claude&&typeof window.claude.use==='function');let dlCap=null;
+if(inClaude)window.claude.use('downloads').then(d=>dlCap=d).catch(()=>{});
+$('exportBtn').addEventListener('click',async()=>{
+  const txt=JSON.stringify(backupObj(),null,1),name='menu-courses-sauvegarde-'+today()+'.json';
+  if(inClaude){if(!dlCap)return toast('Téléchargement impossible ici : utilise le copier-coller');
+    try{await dlCap.save({filename:name,data:txt});markExport();toast('Sauvegarde téléchargée')}
+    catch(e){if(!e||e.code!=='declined')toast('Téléchargement impossible ici : utilise le copier-coller')}
+    return}
+  try{const f=new File([txt],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Sauvegarde menus et courses'});markExport();return toast('Sauvegarde partagée')}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);markExport();toast('Sauvegarde téléchargée')}
+  catch(e){toast('Téléchargement impossible ici : utilise le copier-coller')}
+});
+$('importBtn').addEventListener('click',()=>{$('importFile').value='';$('importFile').click()});
+$('importFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>askImport(String(rd.result));rd.onerror=()=>toast('Lecture du fichier impossible');rd.readAsText(f)});
+$('copyBackup').addEventListener('click',()=>{copy(JSON.stringify(backupObj()),'Sauvegarde copiée');markExport()});
+$('restoreBtn').addEventListener('click',()=>{const v=$('restore').value.trim();if(!v)return toast('Colle d\'abord une sauvegarde');askImport(v)});
+renderSave();
+// demande au navigateur de ne pas effacer les données de l'appli quand le téléphone manque de place
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+// mode hors connexion : actif seulement si le fichier sw.js est hébergé à côté de la page
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const reseedUI=()=>{$('reseedZone').innerHTML='<button class="btn ghost" id="reseed">Recharger la liste d\'origine</button>';$('reseed').addEventListener('click',()=>{
+  $('reseedZone').innerHTML='<button class="btn danger" id="reseedOk">Oui, tout remplacer</button><button class="btn ghost" id="reseedNo">Annuler</button>';
+  $('reseedNo').addEventListener('click',reseedUI);$('reseedOk').addEventListener('click',()=>{S.recettes=seedCopy();S.propo=null;save();reseedUI();renderList();toast('Liste d\'origine rechargée')})})};
+reseedUI();
+show();
+}
+</script>
+</body>
+</html>
